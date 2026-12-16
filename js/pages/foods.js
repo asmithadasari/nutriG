@@ -19,7 +19,7 @@ export function renderFoodsPage(container) {
   container.innerHTML = `
     <header class="page-header">
       <span class="page-eyebrow">IFCT 2017 &amp; USDA Reference</span>
-      <h1>Foods Nutrition Database</h1>
+      <h1>Foods <span class="serif-accent hl-sky">Nutrition</span> Database</h1>
       <p class="page-lead">
         Compare raw, dry, and cooked Indian foods per 100 g or common serving. Bookmark staples or tap any food to calculate your exact portion.
       </p>

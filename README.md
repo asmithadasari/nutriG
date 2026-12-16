@@ -6,13 +6,10 @@
 
 ## Features
 
-- **Home (`#/home`)**: Time-based greeting, quick navigation cards, deterministic Recipe & Food of the Day, quick protein calculator, Balanced Indian Plate visual guide, and embedded daily checklist.
+- **Home (`#/home`)**: Time-based greeting, quick navigation cards, deterministic Recipe & Food of the Day, quick protein calculator, and Balanced Indian Plate visual guide.
 - **Foods Database (`#/foods`)**: 116 Indian-focused foods across 14 categories with explicit **Raw / Dry / Cooked** badges, `approx` labels, category chips, debounced search, sorting, bookmarks, and a portion calculator (grams & common Indian servings).
-- **Nutrients Guide (`#/nutrients`)**: All 5 macronutrients and 12 micronutrients with roles, Indian sources, ICMR-NIN adult RDAs, absorption boosters/inhibitors, deficiency disclaimers, and "Foods to include regularly".
-- **Recipes (`#/recipes` & `#/recipe/:id`)**: 32 student-friendly recipes with custom SVG illustrations + automatic `onerror` gradient fallbacks, multi-filter chips, search by name or ingredient, **live computed per-serving nutrition**, servings scaler, Favorite / Mark as Tried toggles, and personal notes.
+- **Recipes (`#/recipes` & `#/recipe/:id`)**: 32 student-friendly recipes with local food photography + automatic `onerror` gradient fallbacks, multi-filter chips, search by name or ingredient, **live computed per-serving nutrition**, servings scaler, Favorite / Mark as Tried toggles, and personal notes.
 - **Meal Builder (`#/meal-builder`)**: Add, edit, and remove foods across Breakfast, Lunch, Dinner, and Snack; view live totals vs. your personal protein reference target; save and reload named meals.
-- **Daily Checklist (`#/checklist`)**: Kind, non-restrictive daily nourishment check-ins persisted per calendar date with a reset option.
-- **Bloating-Friendly Eating Guide (`#/bloating`)**: Educational digestion guidance (dal soaking/discarding soak water/tempering, gradual fibre, tolerance spectrum, prominent medical red-flag disclaimer) plus a full **Food & Symptom Journal** (add/edit/delete).
 - **Saved & Backup (`#/favorites`)**: Manage saved recipes, bookmarked foods, saved meals, tried recipes, notes, editable protein reference target (default 60 g), and one-click JSON backup export/import.
 
 ---
@@ -33,7 +30,6 @@
 │   ├── components/
 │   │   ├── calculator.js       # Reusable portion & protein calculator widget
 │   │   ├── card.js             # Recipe card, basis badges, image error fallback
-│   │   ├── checklistWidget.js  # Reusable date-persisted checklist
 │   │   ├── emptyState.js       # Friendly empty-state message component
 │   │   ├── modal.js            # Native <dialog> modal with light-dismiss fallback
 │   │   ├── nav.js              # Desktop top nav, mobile tab bar & <dialog> drawer
@@ -41,18 +37,13 @@
 │   └── pages/
 │       ├── home.js
 │       ├── foods.js
-│       ├── nutrients.js
 │       ├── recipes.js
 │       ├── recipeDetail.js
 │       ├── mealBuilder.js
-│       ├── checklist.js
-│       ├── bloating.js
 │       └── favorites.js
 ├── data/
 │   ├── foods.js                # 116 Indian-focused food entries + schema docs
-│   ├── recipes.js              # 32 recipes referencing foodIds + schema docs
-│   ├── nutrients.js            # 5 macros + 12 micros + ICMR-NIN RDAs + schema docs
-│   └── bloating.js             # Bloating guide educational content + schema docs
+│   └── recipes.js              # 32 recipes referencing foodIds + schema docs
 ├── assets/
 │   └── images/
 │       └── recipes/            # Local SVG illustrations for every recipe
@@ -137,9 +128,6 @@ Every ingredient's `foodId` should match an `id` in `data/foods.js` so per-servi
 }
 ```
 
-### 3. Adding or Updating Nutrients (`data/nutrients.js`)
-Follow the documented `NUTRIENTS` object structure (`id`, `name`, `group: 'macro' | 'micro'`, `indianSources`, `rdaIndia`, `absorptionBoosters`, `absorptionInhibitors`, `deficiencySigns`, and `deficiencyNote`).
-
 ---
 
 ## How to Replace Images
@@ -155,7 +143,6 @@ Each recipe uses its `image` field in `data/recipes.js` (currently pointing to l
 ## Data Sources & Disclaimers
 
 - **Food Composition**: Values are grounded in **IFCT 2017 (Indian Food Composition Tables, ICMR–NIN)** and **USDA FoodData Central**, plus clearly flagged `approx: true` estimates where commercial Indian packaging or cooked water-absorption yields vary. Unreliable values are stored as `null` and rendered as `–`.
-- **RDAs**: Nutrient reference intakes cite **ICMR–NIN Recommended Dietary Allowances (2020/2024)** for healthy Indian adults.
 - **Educational Only**: nutriG is an educational personal planning tool — **not** medical advice, diagnosis, or individualized nutrition therapy. Persistent bloating, pain, unexplained weight loss, blood in stool, or suspected nutrient deficiencies should always be evaluated by a qualified doctor.
 
 ---

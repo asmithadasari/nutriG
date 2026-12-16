@@ -14,7 +14,7 @@ export function renderRecipesPage(container, { foodsMap }) {
   container.innerHTML = `
     <header class="page-header">
       <span class="page-eyebrow">32 Student-Realistic Dishes</span>
-      <h1>Recipes Hub</h1>
+      <h1>Recipes <span class="serif-accent hl-peach">Hub</span></h1>
       <p class="page-lead">
         Everyday Indian &amp; easy international meals using hostel- and supermarket-friendly ingredients. Nutrition per serving is calculated live from the food database.
       </p>

@@ -27,7 +27,7 @@ export function renderMealBuilderPage(container, { foodsMap }) {
   container.innerHTML = `
     <header class="page-header">
       <span class="page-eyebrow">Daily Planner &amp; Live Totals</span>
-      <h1>Meal Builder</h1>
+      <h1>Meal <span class="serif-accent hl-butter">Builder</span></h1>
       <p class="page-lead">
         Combine everyday Indian foods across Breakfast, Lunch, Dinner, and Snacks to see approximate protein, calories, carbs, fat, and fibre.
       </p>

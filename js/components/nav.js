@@ -6,10 +6,7 @@ export const NAV_ITEMS = [
   { route: 'home', path: '#/home', label: 'Home', icon: '🏡' },
   { route: 'foods', path: '#/foods', label: 'Foods', icon: '🥣' },
   { route: 'recipes', path: '#/recipes', label: 'Recipes', icon: '🍳' },
-  { route: 'nutrients', path: '#/nutrients', label: 'Nutrients', icon: '🌱' },
-  { route: 'meal-builder', path: '#/meal-builder', label: 'Meals', icon: '🥗' },
-  { route: 'checklist', path: '#/checklist', label: 'Checklist', icon: '✅' },
-  { route: 'bloating', path: '#/bloating', label: 'Bloating', icon: '🫖' },
+  { route: 'meal-builder', path: '#/meal-builder', label: 'Build a meal', icon: '🥗', desktopCtaOnly: true },
   { route: 'favorites', path: '#/favorites', label: 'Saved', icon: '🤍' }
 ];
 
@@ -25,6 +22,7 @@ export function renderNavigation(activeRoute) {
   const drawerClose = document.getElementById('nav-drawer-close');
 
   const normalizedRoute = activeRoute === 'recipe' ? 'recipes' : activeRoute;
+  const desktopItems = NAV_ITEMS.filter((item) => !item.desktopCtaOnly);
 
   if (header) {
     header.innerHTML = `
@@ -36,7 +34,7 @@ export function renderNavigation(activeRoute) {
 
         <nav class="desktop-nav" aria-label="Primary">
           <ul>
-            ${NAV_ITEMS.map((item) => `
+            ${desktopItems.map((item) => `
               <li>
                 <a
                   href="${item.path}"
@@ -51,16 +49,23 @@ export function renderNavigation(activeRoute) {
           </ul>
         </nav>
 
-        <button
-          type="button"
-          class="mobile-menu-btn"
-          id="mobile-menu-trigger"
-          aria-expanded="false"
-          aria-controls="nav-drawer"
-        >
-          <span aria-hidden="true">☰</span>
-          <span>Menu</span>
-        </button>
+        <div class="header-actions">
+          <a
+            href="#/meal-builder"
+            class="btn btn-primary btn-sm header-cta"
+            ${normalizedRoute === 'meal-builder' ? 'aria-current="page"' : ''}
+          >Build a meal</a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-trigger"
+            aria-expanded="false"
+            aria-controls="nav-drawer"
+          >
+            <span aria-hidden="true">☰</span>
+            <span>Menu</span>
+          </button>
+        </div>
       </div>
     `;
   }
@@ -74,7 +79,7 @@ export function renderNavigation(activeRoute) {
         ${normalizedRoute === item.route ? 'aria-current="page"' : ''}
       >
         <span class="tab-icon" aria-hidden="true">${item.icon}</span>
-        <span>${item.label}</span>
+        <span>${item.route === 'meal-builder' ? 'Build Meal' : item.label}</span>
       </a>
     `).join('');
   }
