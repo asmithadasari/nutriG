@@ -1,0 +1,268 @@
+/* ==========================================================================
+   nutriG — Design Tokens & Base Typography / Reset
+   Palette: Soft, warm, minimal Pinterest-inspired wellness aesthetic
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --cream: #FBF6EE;
+  --warm-white: #FFFCF7;
+  --sage: #A8B89A;
+  --deep-sage: #6F8566;
+  --sage-soft: #EEF2EA;
+  --sage-tint: rgba(168, 184, 154, 0.22);
+  --peach: #F6C9B0;
+  --peach-soft: #FDF0E7;
+  --peach-deep: #C77A57;
+  --brown: #8A6A55;
+  --ink: #3B2F2A;
+  --ink-muted: #6B5B53;
+  --border: #EAE0D2;
+  --border-strong: #D9CBB9;
+
+  /* Semantic Accents */
+  --warn-bg: #FFF5E6;
+  --warn-border: #EAC08A;
+  --warn-text: #7A4E1D;
+  --info-bg: #F1F5EE;
+  --info-border: #C3D0B8;
+  --danger: #B94E48;
+  --danger-bg: #FCECEB;
+
+  /* Typography */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-xs: 0 2px 8px rgba(59, 47, 42, 0.04);
+  --shadow-sm: 0 6px 20px rgba(59, 47, 42, 0.06);
+  --shadow-md: 0 12px 32px rgba(59, 47, 42, 0.09);
+
+  /* Spacing & Layout */
+  --container-max: 1180px;
+  --header-height: 68px;
+  --mobile-bar-height: 64px;
+  --transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(246, 201, 176, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(168, 184, 154, 0.16) 0%, transparent 40%);
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.24;
+  margin-block: 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+}
+
+h2 {
+  font-size: clamp(1.32rem, 2.2vw, 1.7rem);
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin-block: 0 0.85rem;
+}
+
+p:last-child {
+  margin-block-end: 0;
+}
+
+a {
+  color: var(--deep-sage);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  height: auto;
+}
+
+ul, ol {
+  margin-block: 0 1rem;
+  padding-inline-start: 1.25rem;
+}
+
+/* Focus & Accessibility */
+:focus-visible {
+  outline: 2.5px solid var(--deep-sage);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: -100px;
+  inset-inline-start: 1rem;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--warm-white);
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  inset-block-start: 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Layout Containers */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}
+
+.site-main {
+  flex: 1 0 auto;
+  padding-block: 1.25rem 3rem;
+}
+
+@media (max-width: 767px) {
+  .site-main {
+    padding-block-end: calc(var(--mobile-bar-height) + 2rem);
+  }
+}
+
+/* Form Elements Baseline */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  font-size: max(1rem, 1em);
+  min-block-size: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--warm-white);
+  color: var(--ink);
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--deep-sage);
+  box-shadow: 0 0 0 3px rgba(111, 133, 102, 0.18);
+  outline: none;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: var(--danger);
+}
+
+label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-block-end: 0.35rem;
+}
+
+.field-error {
+  margin-block-start: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.text-brown {
+  color: var(--brown);
+}
+
+.text-sage {
+  color: var(--deep-sage);
+}

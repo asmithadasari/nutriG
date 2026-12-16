@@ -1,0 +1,460 @@
+/* ==========================================================================
+   nutriG — Page-Specific Layouts
+   ========================================================================== */
+
+.page-header {
+  margin-block-end: 1.5rem;
+}
+
+.page-eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--deep-sage);
+  margin-block-end: 0.35rem;
+}
+
+.page-lead {
+  color: var(--ink-muted);
+  max-width: 66ch;
+  font-size: 1rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 2rem 0.95rem;
+}
+
+/* Grids */
+.grid-2 {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.grid-cards {
+  display: grid;
+  gap: 1.15rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.grid-quick-nav {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
+}
+
+/* Home Hero */
+.hero-banner {
+  background: linear-gradient(135deg, var(--warm-white) 0%, var(--peach-soft) 58%, var(--sage-soft) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 840px) {
+  .hero-banner {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-block-start: 1rem;
+}
+
+.quick-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 1rem;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.quick-nav-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--sage);
+  color: var(--ink);
+}
+
+.quick-nav-emoji {
+  font-size: 1.45rem;
+}
+
+.quick-nav-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.quick-nav-desc {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Balanced Plate Visual */
+.balanced-plate-wrap {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .balanced-plate-wrap {
+    grid-template-columns: 230px 1fr;
+  }
+}
+
+.plate-diagram {
+  width: 210px;
+  height: 210px;
+  margin-inline: auto;
+  border-radius: 50%;
+  border: 8px solid var(--warm-white);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+}
+
+.plate-veg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  background: var(--sage-soft);
+  border-inline-end: 2px solid var(--warm-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.plate-protein {
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--peach-soft);
+  border-block-end: 2px solid var(--warm-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.plate-carbs {
+  grid-column: 2;
+  grid-row: 2;
+  background: #F4EAD8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.plate-legend {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+/* Foods Page */
+.foods-controls {
+  display: grid;
+  gap: 0.85rem;
+  margin-block-end: 1.25rem;
+}
+
+.foods-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.foods-sort-wrap {
+  min-inline-size: 190px;
+}
+
+.food-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.food-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.food-card-title {
+  font-size: 1.08rem;
+  margin: 0;
+}
+
+.food-macro-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.food-macro-strip strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+/* Nutrients Page */
+.nutrient-card details {
+  border-block-start: 1px solid var(--border);
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.75rem;
+}
+
+.nutrient-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--deep-sage);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nutrient-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.nutrient-card summary::after {
+  content: "＋";
+  font-size: 1rem;
+}
+
+.nutrient-card details[open] summary::after {
+  content: "－";
+}
+
+.nutrient-detail-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  font-size: 0.92rem;
+}
+
+/* Recipe Detail Page */
+.recipe-hero {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .recipe-hero {
+    grid-template-columns: 1fr 1.1fr;
+  }
+}
+
+.recipe-hero-media {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow-sm);
+}
+
+.recipe-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipe-detail-columns {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 1.5rem;
+}
+
+@media (min-width: 820px) {
+  .recipe-detail-columns {
+    grid-template-columns: 1fr 1.4fr;
+  }
+}
+
+.scaler-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--cream);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+
+.ingredient-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px dashed var(--border);
+  font-size: 0.94rem;
+}
+
+.step-list {
+  display: grid;
+  gap: 0.85rem;
+  padding-inline-start: 1.35rem;
+}
+
+/* Meal Builder */
+.meal-builder-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 920px) {
+  .meal-builder-layout {
+    grid-template-columns: 1fr 1.45fr;
+    align-items: start;
+  }
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage), var(--deep-sage));
+  border-radius: var(--radius-pill);
+  transition: width 300ms ease;
+}
+
+.meal-slot-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.meal-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  border: 1px solid var(--border);
+}
+
+/* Checklist */
+.checklist-items {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.checklist-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--warm-white);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.checklist-row:hover {
+  background: var(--sage-soft);
+}
+
+.checklist-row.is-checked {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+.checklist-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-block-size: 22px;
+  accent-color: var(--deep-sage);
+  margin-block-start: 0.15rem;
+  flex-shrink: 0;
+}
+
+/* Bloating Journal */
+.journal-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.severity-dots {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.severity-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.severity-dot.is-on {
+  background: var(--peach-deep);
+}
