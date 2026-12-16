@@ -23,7 +23,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
   container.innerHTML = `
     <header class="page-header">
       <span class="page-eyebrow">Your Personal Space</span>
-      <h1>Saved &amp; Personalization</h1>
+      <h1>Saved &amp; <span class="serif-accent hl-blush">Personalization</span></h1>
       <p class="page-lead">
         Everything saved stays privately on your device in localStorage. Back up or restore your data anytime as a JSON file.
       </p>
@@ -198,7 +198,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
         <section class="card card-soft-sage" aria-labelledby="backup-heading">
           <h2 id="backup-heading">Backup &amp; Restore Data</h2>
           <p class="muted" style="font-size:0.88rem;">
-            Download a JSON file containing your favorites, bookmarked foods, saved meals, recipe notes, checklist, and bloating journal.
+            Download a JSON file containing your favorites, bookmarked foods, saved meals, and recipe notes.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-block-start:0.75rem;">
             <button type="button" class="btn btn-primary" id="export-json-btn">Export JSON Backup</button>

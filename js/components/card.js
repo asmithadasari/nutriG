@@ -45,14 +45,38 @@ export function wireRecipeImage(imgEl, emoji, name) {
   }
 }
 
+function getMealTypeThemeClass(categories = []) {
+  const primary = (categories[0] || '').toLowerCase();
+  if (primary === 'breakfast') return 'recipe-card--breakfast';
+  if (primary === 'lunch') return 'recipe-card--lunch';
+  if (primary === 'dinner') return 'recipe-card--dinner';
+  if (primary === 'snacks') return 'recipe-card--snacks';
+  return '';
+}
+
+function formatMixedTitle(name) {
+  const words = String(name || '').trim().split(/\s+/);
+  if (words.length <= 1) return escapeHtml(name);
+  const last = words.pop();
+  return `${escapeHtml(words.join(' '))} <span class="serif-accent">${escapeHtml(last)}</span>`;
+}
+
+function getStickerClass(tag, idx) {
+  if (tag === 'high-protein') return 'sticker sticker-sky';
+  if (tag === 'under-20') return 'sticker sticker-even sticker-butter';
+  if (tag === 'budget') return 'sticker sticker-blush';
+  return `sticker ${idx % 2 === 1 ? 'sticker-even' : ''} sticker-sage`;
+}
+
 export function createRecipeCard(recipe, foodsMap, options = {}) {
   const { onFavoriteChange } = options;
   const state = loadState();
   const isFav = state.favoriteRecipes.includes(recipe.id);
   const nutrition = computeRecipeNutrition(recipe, foodsMap);
+  const mealClass = getMealTypeThemeClass(recipe.categories);
 
   const card = document.createElement('article');
-  card.className = 'card card-interactive recipe-card';
+  card.className = `card card-interactive recipe-card ${mealClass}`.trim();
 
   const media = document.createElement('div');
   media.className = 'recipe-media';
@@ -86,23 +110,23 @@ export function createRecipeCard(recipe, foodsMap, options = {}) {
   body.className = 'recipe-card-body';
 
   const visibleTags = (recipe.tags || []).slice(0, 3);
+  const totalMins = (recipe.prepMin || 0) + (recipe.cookMin || 0);
   body.innerHTML = `
-    <h3 class="recipe-card-title">
-      <a href="#/recipe/${encodeURIComponent(recipe.id)}">${escapeHtml(recipe.emoji)} ${escapeHtml(recipe.name)}</a>
-    </h3>
     <div class="recipe-meta-row">
-      <span>Prep ${recipe.prepMin} min</span>
-      <span>Cook ${recipe.cookMin} min</span>
-      <span>${recipe.servings} serving${recipe.servings > 1 ? 's' : ''}</span>
+      <span class="badge badge-protein">~${formatNum(nutrition.perServing.protein, 1)}g protein</span>
+      <span>${totalMins} min</span>
+      <span>${recipe.servings} srv</span>
     </div>
-    <p class="muted" style="font-size: 0.88rem;">${escapeHtml(recipe.description)}</p>
+    <h3 class="recipe-card-title">
+      <a href="#/recipe/${encodeURIComponent(recipe.id)}">${escapeHtml(recipe.emoji)} ${formatMixedTitle(recipe.name)}</a>
+    </h3>
+    <p class="muted" style="font-size: 0.9rem;">${escapeHtml(recipe.description)}</p>
     <div class="recipe-macros-pill">
-      <span class="badge badge-cooked">~${formatNum(nutrition.perServing.protein, 1)} g protein/serving</span>
       <span class="badge badge-neutral">~${formatNum(nutrition.perServing.calories, 0)} kcal/serving</span>
       ${nutrition.isPartial ? '<span class="badge badge-approx">Partial total</span>' : ''}
     </div>
-    <div class="chip-group" aria-label="Recipe tags">
-      ${visibleTags.map((t) => `<span class="badge badge-sage">${escapeHtml(t)}</span>`).join('')}
+    <div class="chip-group" aria-label="Recipe tags" style="padding-block-start:0.2rem;">
+      ${visibleTags.map((t, idx) => `<span class="${getStickerClass(t, idx)}">${escapeHtml(t)}</span>`).join('')}
     </div>
   `;
 

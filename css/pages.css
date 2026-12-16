@@ -1,5 +1,5 @@
 /* ==========================================================================
-   nutriG — Page-Specific Layouts
+   nutriG — Playful Editorial Page Layouts
    ========================================================================== */
 
 .page-header {
@@ -8,33 +8,38 @@
 
 .page-eyebrow {
   display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--deep-sage);
-  margin-block-end: 0.35rem;
+  letter-spacing: 0.07em;
+  color: var(--deep-sage-text);
+  background: var(--sage-soft);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 0.18rem 0.62rem;
+  margin-block-end: 0.55rem;
 }
 
 .page-lead {
   color: var(--ink-muted);
   max-width: 66ch;
-  font-size: 1rem;
+  font-size: 1.04rem;
 }
 
 .section-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 2rem 0.95rem;
+  gap: 0.65rem;
+  margin-block: 2rem 1rem;
 }
 
 /* Grids */
 .grid-2 {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.25rem;
   grid-template-columns: 1fr;
 }
 
@@ -46,81 +51,193 @@
 
 .grid-cards {
   display: grid;
-  gap: 1.15rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr));
 }
 
-.grid-quick-nav {
-  display: grid;
-  gap: 0.85rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
-}
-
-/* Home Hero */
-.hero-banner {
-  background: linear-gradient(135deg, var(--warm-white) 0%, var(--peach-soft) 58%, var(--sage-soft) 100%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.35rem, 3vw, 2.25rem);
-  box-shadow: var(--shadow-sm);
+/* ==========================================================================
+   Home Hero — Mixed Type, Speech Bubble Sticker, Floating Emoji Stickers
+   ========================================================================== */
+.hero-editorial {
+  position: relative;
+  background: var(--warm-white);
+  border: 1.5px solid var(--ink);
+  border-radius: 24px;
+  padding: clamp(1.5rem, 3.6vw, 2.75rem);
+  box-shadow: 6px 6px 0 rgba(59, 47, 42, 0.13);
+  overflow: hidden;
   display: grid;
   gap: 1.5rem;
   align-items: center;
 }
 
-@media (min-width: 840px) {
-  .hero-banner {
-    grid-template-columns: 1.35fr 1fr;
+@media (min-width: 860px) {
+  .hero-editorial {
+    grid-template-columns: 1.35fr 0.9fr;
   }
+}
+
+.hero-headline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.speech-sticker {
+  position: relative;
+  display: inline-block;
+  background: var(--sky);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 0.45rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(59, 47, 42, 0.14);
+  transform: rotate(2deg);
+  margin-block-start: 0.35rem;
+}
+
+.speech-sticker::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -7px;
+  inset-inline-start: 16px;
+  width: 11px;
+  height: 11px;
+  background: var(--sky);
+  border-inline-end: 1.5px solid var(--ink);
+  border-block-end: 1.5px solid var(--ink);
+  transform: rotate(45deg);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-block-start: 1rem;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
 }
 
-.quick-nav-card {
+.hero-visual-panel {
+  position: relative;
+  min-block-size: 210px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--border-dashed);
+  background: linear-gradient(145deg, var(--butter-soft), var(--peach-soft) 60%, var(--blush-soft));
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  text-decoration: none;
-  color: var(--ink);
-  padding: 1rem;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.floating-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-end: 0.25rem;
+}
+
+.float-sticker {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   background: var(--warm-white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(59, 47, 42, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  animation: gentle-float 4.2s ease-in-out infinite;
 }
 
-.quick-nav-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-  border-color: var(--sage);
+.float-sticker:nth-child(2) { animation-delay: 0.8s; background: var(--sage-soft); }
+.float-sticker:nth-child(3) { animation-delay: 1.6s; background: var(--butter-soft); }
+.float-sticker:nth-child(4) { animation-delay: 2.4s; background: var(--blush-soft); }
+
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+/* ==========================================================================
+   Home Quick-Nav Carousel (scroll-snap + arrow controls)
+   ========================================================================== */
+.carousel-controls {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  padding-block: 0.25rem 0.65rem;
+  scrollbar-width: thin;
+}
+
+.carousel-card {
+  flex: 0 0 min(78vw, 255px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.15rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: var(--shadow-paper);
   color: var(--ink);
+  transition: transform var(--transition), box-shadow var(--transition);
 }
 
-.quick-nav-emoji {
+.carousel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-paper-hover);
+}
+
+.carousel-card--butter { background: var(--butter-soft); }
+.carousel-card--sage   { background: var(--sage-soft); }
+.carousel-card--peach  { background: var(--peach-soft); }
+.carousel-card--blush  { background: var(--blush-soft); }
+.carousel-card--sky    { background: var(--sky-soft); }
+
+.carousel-emoji {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--warm-white);
+  border: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
   font-size: 1.45rem;
 }
 
-.quick-nav-title {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 1.02rem;
+.carousel-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.12rem;
+  margin: 0;
 }
 
-.quick-nav-desc {
-  font-size: 0.82rem;
+.carousel-desc {
+  font-size: 0.88rem;
   color: var(--ink-muted);
+  margin: 0;
+  flex: 1;
 }
 
 /* Balanced Plate Visual */
 .balanced-plate-wrap {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.35rem;
   align-items: center;
+  margin-block-start: 0.85rem;
 }
 
 @media (min-width: 768px) {
@@ -130,12 +247,12 @@
 }
 
 .plate-diagram {
-  width: 210px;
-  height: 210px;
+  width: 214px;
+  height: 214px;
   margin-inline: auto;
   border-radius: 50%;
-  border: 8px solid var(--warm-white);
-  box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+  border: 6px solid var(--warm-white);
+  box-shadow: var(--shadow-paper), 0 0 0 1.5px var(--ink);
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -146,50 +263,56 @@
   grid-column: 1;
   grid-row: 1 / 3;
   background: var(--sage-soft);
-  border-inline-end: 2px solid var(--warm-white);
+  border-inline-end: 2px solid var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0.5rem;
   text-align: center;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .plate-protein {
   grid-column: 2;
   grid-row: 1;
-  background: var(--peach-soft);
-  border-block-end: 2px solid var(--warm-white);
+  background: var(--sky);
+  border-block-end: 2px solid var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0.45rem;
   text-align: center;
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .plate-carbs {
   grid-column: 2;
   grid-row: 2;
-  background: #F4EAD8;
+  background: var(--butter);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0.45rem;
   text-align: center;
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .plate-legend {
   display: grid;
-  gap: 0.6rem;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 /* Foods Page */
@@ -207,7 +330,7 @@
 }
 
 .foods-sort-wrap {
-  min-inline-size: 190px;
+  min-inline-size: 210px;
 }
 
 .food-card {
@@ -233,53 +356,19 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
   background: var(--cream);
+  border: 1px dashed var(--border-dashed);
   border-radius: var(--radius-sm);
   padding: 0.55rem;
   text-align: center;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
 }
 
 .food-macro-strip strong {
   display: block;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   color: var(--ink);
-}
-
-/* Nutrients Page */
-.nutrient-card details {
-  border-block-start: 1px solid var(--border);
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-}
-
-.nutrient-card summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--deep-sage);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.nutrient-card summary::-webkit-details-marker {
-  display: none;
-}
-
-.nutrient-card summary::after {
-  content: "＋";
-  font-size: 1rem;
-}
-
-.nutrient-card details[open] summary::after {
-  content: "－";
-}
-
-.nutrient-detail-grid {
-  display: grid;
-  gap: 0.75rem;
-  margin-block-start: 0.75rem;
-  font-size: 0.92rem;
 }
 
 /* Recipe Detail Page */
@@ -298,9 +387,9 @@
 .recipe-hero-media {
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--ink);
   aspect-ratio: 4 / 3;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-paper);
 }
 
 .recipe-hero-media img {
@@ -325,10 +414,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--cream);
-  padding: 0.35rem 0.65rem;
+  background: var(--butter-soft);
+  padding: 0.3rem 0.65rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--ink);
 }
 
 .ingredient-list {
@@ -344,8 +433,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding-block-end: 0.5rem;
-  border-block-end: 1px dashed var(--border);
-  font-size: 0.94rem;
+  border-block-end: 1.5px dashed var(--border-dashed);
+  font-size: 0.95rem;
 }
 
 .step-list {
@@ -369,17 +458,17 @@
 
 .progress-track {
   width: 100%;
-  height: 12px;
-  background: var(--cream);
-  border: 1px solid var(--border);
+  height: 14px;
+  background: var(--warm-white);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--sage), var(--deep-sage));
-  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--sky), var(--sage));
+  border-inline-end: 1.5px solid var(--ink);
   transition: width 300ms ease;
 }
 
@@ -394,67 +483,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.65rem 0.75rem;
+  padding: 0.7rem 0.85rem;
   border-radius: var(--radius-md);
   background: var(--cream);
-  border: 1px solid var(--border);
-}
-
-/* Checklist */
-.checklist-items {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.checklist-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.8rem 0.95rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--warm-white);
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.checklist-row:hover {
-  background: var(--sage-soft);
-}
-
-.checklist-row.is-checked {
-  background: var(--sage-soft);
-  border-color: var(--sage);
-}
-
-.checklist-row input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  min-block-size: 22px;
-  accent-color: var(--deep-sage);
-  margin-block-start: 0.15rem;
-  flex-shrink: 0;
-}
-
-/* Bloating Journal */
-.journal-list {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.severity-dots {
-  display: inline-flex;
-  gap: 0.25rem;
-  align-items: center;
-}
-
-.severity-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--border-strong);
-}
-
-.severity-dot.is-on {
-  background: var(--peach-deep);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(59, 47, 42, 0.08);
 }

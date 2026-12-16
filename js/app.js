@@ -8,12 +8,9 @@ import { renderNavigation } from './components/nav.js';
 import { renderEmptyState } from './components/emptyState.js';
 import { renderHomePage } from './pages/home.js';
 import { renderFoodsPage } from './pages/foods.js';
-import { renderNutrientsPage } from './pages/nutrients.js';
 import { renderRecipesPage } from './pages/recipes.js';
 import { renderRecipeDetailPage } from './pages/recipeDetail.js';
 import { renderMealBuilderPage } from './pages/mealBuilder.js';
-import { renderChecklistPage } from './pages/checklist.js';
-import { renderBloatingPage } from './pages/bloating.js';
 import { renderFavoritesPage } from './pages/favorites.js';
 
 const foodsMap = new Map(FOODS.map((f) => [f.id, f]));
@@ -21,12 +18,9 @@ const foodsMap = new Map(FOODS.map((f) => [f.id, f]));
 const PAGE_TITLES = {
   home: 'Home — nutriG',
   foods: 'Foods Database — nutriG',
-  nutrients: 'Nutrients Guide — nutriG',
   recipes: 'Recipes — nutriG',
   recipe: 'Recipe Details — nutriG',
   'meal-builder': 'Meal Builder — nutriG',
-  checklist: 'Daily Checklist — nutriG',
-  bloating: 'Bloating-Friendly Guide — nutriG',
   favorites: 'Saved & Personalization — nutriG'
 };
 
@@ -57,9 +51,6 @@ function renderRoute() {
     case 'foods':
       renderFoodsPage(root, ctx);
       break;
-    case 'nutrients':
-      renderNutrientsPage(root, ctx);
-      break;
     case 'recipes':
       renderRecipesPage(root, ctx);
       break;
@@ -68,12 +59,6 @@ function renderRoute() {
       break;
     case 'meal-builder':
       renderMealBuilderPage(root, ctx);
-      break;
-    case 'checklist':
-      renderChecklistPage(root, ctx);
-      break;
-    case 'bloating':
-      renderBloatingPage(root, ctx);
       break;
     case 'favorites':
       renderFavoritesPage(root, ctx);
