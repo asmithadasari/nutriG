@@ -2,22 +2,34 @@
  * Recipes Catalog Page (#/recipes)
  */
 
-import { RECIPE_FILTER_CHIPS, RECIPES } from '../../data/recipes.js';
+import { RECIPE_FILTER_CHIPS } from '../../data/recipes.js';
+import { getAllRecipes } from '../store.js';
 import { debounce, escapeHtml } from '../utils.js';
 import { createRecipeCard } from '../components/card.js';
 import { renderEmptyState } from '../components/emptyState.js';
 
+const ALL_CHIPS = [
+  ...RECIPE_FILTER_CHIPS,
+  { id: 'my-recipes', type: 'custom', label: 'My recipes' }
+];
+
 export function renderRecipesPage(container, { foodsMap }) {
   const activeFilters = new Set();
   let searchText = '';
+  const allRecipes = getAllRecipes();
 
   container.innerHTML = `
     <header class="page-header">
-      <span class="page-eyebrow">32 Student-Realistic Dishes</span>
-      <h1>Recipes <span class="serif-accent hl-peach">Hub</span></h1>
-      <p class="page-lead">
-        Everyday Indian &amp; easy international meals using hostel- and supermarket-friendly ingredients. Nutrition per serving is calculated live from the food database.
-      </p>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:0.85rem;">
+        <div>
+          <span class="page-eyebrow">${allRecipes.length} Student-Realistic Dishes</span>
+          <h1>Recipes <span class="serif-accent hl-peach">Hub</span></h1>
+          <p class="page-lead">
+            Everyday Indian &amp; easy international meals using hostel- and supermarket-friendly ingredients. Nutrition per serving is calculated live from the food database.
+          </p>
+        </div>
+        <a href="#/recipe-new" class="btn btn-primary" id="add-recipe-btn">+ Add recipe</a>
+      </div>
     </header>
 
     <section style="display:grid; gap:0.85rem; margin-block-end:1.25rem;" aria-label="Search and filter recipes">
@@ -28,7 +40,7 @@ export function renderRecipesPage(container, { foodsMap }) {
       </search>
 
       <div class="chip-group" id="recipe-filter-chips" role="group" aria-label="Recipe filters">
-        ${RECIPE_FILTER_CHIPS.map((chip) => `
+        ${ALL_CHIPS.map((chip) => `
           <button
             type="button"
             class="chip"
@@ -56,14 +68,17 @@ export function renderRecipesPage(container, { foodsMap }) {
     const selectedDiet = [];
     const selectedCuisines = [];
     const selectedTraits = [];
+    let onlyMyRecipes = false;
 
     for (const id of activeFilters) {
-      if (['Breakfast', 'Lunch', 'Dinner', 'Snacks'].includes(id)) selectedCats.push(id);
+      if (id === 'my-recipes') onlyMyRecipes = true;
+      else if (['Breakfast', 'Lunch', 'Dinner', 'Snacks'].includes(id)) selectedCats.push(id);
       else if (['vegetarian', 'non-vegetarian'].includes(id)) selectedDiet.push(id);
       else if (['indian', 'international'].includes(id)) selectedCuisines.push(id);
       else selectedTraits.push(id);
     }
 
+    if (onlyMyRecipes && !recipe.isCustom) return false;
     if (selectedCats.length && !selectedCats.some((c) => recipe.categories.includes(c))) {
       return false;
     }
@@ -80,18 +95,19 @@ export function renderRecipesPage(container, { foodsMap }) {
   };
 
   const renderGrid = () => {
+    const recipes = getAllRecipes();
     const q = searchText.trim().toLowerCase();
     clearBtn.hidden = activeFilters.size === 0 && !q;
 
-    const list = RECIPES.filter((r) => {
+    const list = recipes.filter((r) => {
       if (!matchesFilters(r)) return false;
       if (!q) return true;
-      const inName = r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q);
-      const inIng = r.ingredients.some((ing) => ing.name.toLowerCase().includes(q));
+      const inName = r.name.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q);
+      const inIng = (r.ingredients || []).some((ing) => (ing.name || '').toLowerCase().includes(q));
       return inName || inIng;
     });
 
-    countEl.textContent = `Showing ${list.length} of ${RECIPES.length} recipes`;
+    countEl.textContent = `Showing ${list.length} of ${recipes.length} recipes`;
     gridEl.innerHTML = '';
 
     if (!list.length) {

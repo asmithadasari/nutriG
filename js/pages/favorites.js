@@ -2,17 +2,18 @@
  * Favorites & Personalization Page (#/favorites)
  */
 
-import { RECIPES } from '../../data/recipes.js';
 import {
   exportBackupJson,
+  getAllRecipes,
   getLocalDateKey,
+  getStorageUsageBytes,
   importBackupJson,
   loadState,
   setRecipeNote,
   toggleIdInList,
   updateState
 } from '../store.js';
-import { escapeHtml, formatNum, parsePositiveNumber, sumMealEntries } from '../utils.js';
+import { escapeHtml, formatBytes, formatNum, parsePositiveNumber, sumMealEntries } from '../utils.js';
 import { createRecipeCard, renderApproxBadge, renderBasisBadge } from '../components/card.js';
 import { renderEmptyState } from '../components/emptyState.js';
 import { showToast } from '../components/toast.js';
@@ -45,10 +46,11 @@ export function renderFavoritesPage(container, { foodsMap }) {
 
   const renderTab = () => {
     const state = loadState();
+    const allRecipes = getAllRecipes();
     contentEl.innerHTML = '';
 
     if (activeTab === 'recipes') {
-      const list = RECIPES.filter((r) => state.favoriteRecipes.includes(r.id));
+      const list = allRecipes.filter((r) => state.favoriteRecipes.includes(r.id));
       if (!list.length) {
         contentEl.appendChild(renderEmptyState({
           emoji: '🤍',
@@ -158,7 +160,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
     }
 
     if (activeTab === 'tried') {
-      const list = RECIPES.filter((r) => state.triedRecipes.includes(r.id));
+      const list = allRecipes.filter((r) => state.triedRecipes.includes(r.id));
       if (!list.length) {
         contentEl.appendChild(renderEmptyState({
           emoji: '🍳',
@@ -178,6 +180,10 @@ export function renderFavoritesPage(container, { foodsMap }) {
 
     // Notes & Backup tab
     const noteIds = Object.keys(state.recipeNotes || {});
+    const usedBytes = getStorageUsageBytes();
+    const customCount = (state.customRecipes || []).length;
+    const overrideCount = Object.keys(state.recipeOverrides || {}).length;
+
     contentEl.innerHTML = `
       <div class="grid-2" style="align-items:start;">
         <section class="card" aria-labelledby="pref-target-heading">
@@ -188,7 +194,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
           <form id="protein-target-form" novalidate style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:flex-end;">
             <div style="flex:1 1 160px;">
               <label for="protein-target-input">Daily protein reference (g)</label>
-              <input id="protein-target-input" type="number" inputmode="decimal" min="10" max="300" step="1" value="${escapeHtml(state.proteinTarget)}" required>
+              <input id="protein-target-input" type="number" inputmode="decimal" min="10" max="400" step="1" value="${escapeHtml(state.proteinTarget)}" required>
             </div>
             <button type="submit" class="btn btn-primary">Save Target</button>
           </form>
@@ -198,8 +204,14 @@ export function renderFavoritesPage(container, { foodsMap }) {
         <section class="card card-soft-sage" aria-labelledby="backup-heading">
           <h2 id="backup-heading">Backup &amp; Restore Data</h2>
           <p class="muted" style="font-size:0.88rem;">
-            Download a JSON file containing your favorites, bookmarked foods, saved meals, and recipe notes.
+            Download a JSON file containing your favorites, bookmarked foods, saved meals, custom recipes (${customCount}), recipe edits (${overrideCount}), and recipe notes.
           </p>
+          <div class="callout" style="font-size:0.84rem; margin-block:0.65rem;">
+            <strong>Browser storage used:</strong> <span id="storage-usage-val">${formatBytes(usedBytes)}</span>
+            <p style="margin:0.35rem 0 0;">
+              Photos, custom recipes, and edits are stored only in this browser and do not sync between devices — exporting a backup regularly is recommended.
+            </p>
+          </div>
           <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-block-start:0.75rem;">
             <button type="button" class="btn btn-primary" id="export-json-btn">Export JSON Backup</button>
             <label class="btn btn-secondary" for="import-json-input" style="margin:0; cursor:pointer;">
@@ -207,7 +219,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
             </label>
             <input id="import-json-input" type="file" accept="application/json,.json" class="visually-hidden">
           </div>
-          <div id="import-status" class="muted" style="font-size:0.85rem; margin-block-start:0.6rem;" aria-live="polite"></div>
+          <div id="import-status" class="muted" style="font-size:0.86rem; font-weight:600; margin-block-start:0.6rem;" aria-live="polite"></div>
         </section>
       </div>
 
@@ -260,12 +272,17 @@ export function renderFavoritesPage(container, { foodsMap }) {
         const result = importBackupJson(text);
         if (!result.ok) {
           importStatus.textContent = result.error;
+          importStatus.style.color = 'var(--danger)';
           showToast(result.error);
           return;
         }
-        importStatus.textContent = 'Backup imported successfully!';
-        showToast('Data restored from JSON backup.');
+        showToast(result.summaryText);
         renderTab();
+        const freshStatus = contentEl.querySelector('#import-status');
+        if (freshStatus) {
+          freshStatus.textContent = result.summaryText;
+          freshStatus.style.color = 'var(--deep-sage-text)';
+        }
       } catch {
         importStatus.textContent = 'Could not read that file.';
       } finally {
@@ -279,7 +296,7 @@ export function renderFavoritesPage(container, { foodsMap }) {
     } else {
       notesList.innerHTML = '';
       for (const rId of noteIds) {
-        const recipe = RECIPES.find((r) => r.id === rId);
+        const recipe = allRecipes.find((r) => r.id === rId);
         const box = document.createElement('div');
         box.className = 'meal-entry-row';
         box.style.marginBlockEnd = '0.5rem';

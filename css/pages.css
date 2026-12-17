@@ -489,3 +489,120 @@
   border: 1.5px solid var(--ink);
   box-shadow: 2px 2px 0 rgba(59, 47, 42, 0.08);
 }
+
+/* ==========================================================================
+   Photo Modal & Recipe Editor
+   ========================================================================== */
+.photo-preview-box {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--ink);
+  overflow: hidden;
+  background: var(--cream);
+  aspect-ratio: 4 / 3;
+  max-block-size: 230px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.photo-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-preview-box--sm {
+  max-inline-size: 160px;
+  max-block-size: 120px;
+  margin-inline: 0;
+  flex-shrink: 0;
+}
+
+.editor-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-dashed);
+  background: var(--cream);
+}
+
+.editor-fieldset {
+  border: 1.5px dashed var(--border-dashed);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  margin: 0;
+}
+
+.editor-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+}
+
+.editor-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin: 0;
+  cursor: pointer;
+}
+
+.editor-rows {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.editor-ing-row {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--ink);
+  background: var(--cream);
+}
+
+@media (min-width: 768px) {
+  .editor-ing-row {
+    grid-template-columns: 2fr 0.75fr 0.85fr auto;
+    align-items: end;
+  }
+}
+
+.editor-ing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.editor-text-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: flex-end;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--ink);
+  background: var(--cream);
+}
+
+.editor-reorder-btns {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.editor-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
