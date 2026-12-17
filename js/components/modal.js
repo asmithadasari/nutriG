@@ -1,5 +1,5 @@
 /**
- * Native <dialog> modal helper with Safari light-dismiss fallback.
+ * Native <dialog> modal and confirmation dialog helpers with Safari light-dismiss fallback.
  */
 
 let initialized = false;
@@ -54,6 +54,45 @@ export function openModal({ title, renderBody }) {
   if (!dialog.open) {
     dialog.showModal();
   }
+}
+
+export function openConfirmModal({
+  title = 'Please confirm',
+  message = 'Are you sure?',
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  danger = false,
+  onConfirm
+}) {
+  openModal({
+    title,
+    renderBody: (body, close) => {
+      const p = document.createElement('p');
+      p.textContent = message;
+
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.6rem; margin-block-start:1.25rem;';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary';
+      cancelBtn.textContent = cancelLabel;
+      cancelBtn.autofocus = true;
+      cancelBtn.addEventListener('click', close);
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.className = `btn ${danger ? 'btn-danger-soft' : 'btn-primary'}`;
+      confirmBtn.textContent = confirmLabel;
+      confirmBtn.addEventListener('click', () => {
+        close();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+
+      actions.append(cancelBtn, confirmBtn);
+      body.append(p, actions);
+    }
+  });
 }
 
 export function closeModal() {

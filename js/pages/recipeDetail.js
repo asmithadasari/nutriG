@@ -2,38 +2,56 @@
  * Recipe Detail Page (#/recipe/:id)
  */
 
-import { RECIPES } from '../../data/recipes.js';
-import { loadState, setRecipeNote, toggleIdInList } from '../store.js';
+import {
+  deleteCustomRecipe,
+  getAllRecipes,
+  hasRecipeOverride,
+  isCustomRecipeId,
+  loadState,
+  restoreBuiltInRecipe,
+  setRecipeNote,
+  toggleIdInList,
+  updateRecipeImage
+} from '../store.js';
 import { computeRecipeNutrition, escapeHtml, formatNum } from '../utils.js';
-import { renderBasisBadge, wireRecipeImage } from '../components/card.js';
+import { createImageFallbackNode, renderBasisBadge, wireRecipeImage } from '../components/card.js';
+import { openConfirmModal } from '../components/modal.js';
+import { openPhotoModal } from '../components/photoModal.js';
 import { renderEmptyState } from '../components/emptyState.js';
 import { showToast } from '../components/toast.js';
 
 export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
-  const recipe = RECIPES.find((r) => r.id === recipeId);
-
-  if (!recipe) {
-    container.appendChild(renderEmptyState({
-      emoji: '🍽️',
-      title: 'Recipe not found',
-      message: 'This recipe link may be outdated or mistyped.',
-      actionLabel: 'Back to all recipes',
-      onAction: () => {
-        window.location.hash = '#/recipes';
-      }
-    }));
-    return;
-  }
-
-  let currentServings = recipe.servings;
-  const nutrition = computeRecipeNutrition(recipe, foodsMap);
+  let currentServings = null;
 
   const draw = () => {
+    const recipe = getAllRecipes().find((r) => r.id === recipeId);
+
+    if (!recipe) {
+      container.innerHTML = '';
+      container.appendChild(renderEmptyState({
+        emoji: '🍽️',
+        title: 'Recipe not found',
+        message: 'This recipe link may be outdated or deleted.',
+        actionLabel: 'Back to all recipes',
+        onAction: () => {
+          window.location.hash = '#/recipes';
+        }
+      }));
+      return;
+    }
+
+    if (currentServings === null) {
+      currentServings = recipe.servings || 1;
+    }
+
+    const isCustom = isCustomRecipeId(recipe.id) || recipe.isCustom;
+    const isEdited = !isCustom && hasRecipeOverride(recipe.id);
+    const nutrition = computeRecipeNutrition(recipe, foodsMap);
     const state = loadState();
     const isFav = state.favoriteRecipes.includes(recipe.id);
     const isTried = state.triedRecipes.includes(recipe.id);
     const savedNote = state.recipeNotes[recipe.id] || '';
-    const scaleFactor = currentServings / recipe.servings;
+    const scaleFactor = currentServings / (recipe.servings || 1);
 
     container.innerHTML = `
       <nav aria-label="Breadcrumb" style="margin-block-end:0.85rem;">
@@ -42,16 +60,24 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
 
       <article>
         <div class="recipe-hero">
-          <div class="recipe-hero-media" id="detail-media-slot"></div>
+          <div>
+            <div class="recipe-hero-media" id="detail-media-slot"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-block-start:0.75rem;">
+              <button type="button" class="btn btn-secondary btn-sm" id="detail-change-photo-btn">Change photo</button>
+              ${isEdited ? '<button type="button" class="btn btn-ghost btn-sm" id="detail-restore-btn">Restore original</button>' : ''}
+            </div>
+          </div>
 
           <div>
             <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-block-end:0.5rem;">
-              ${recipe.categories.map((c) => `<span class="badge badge-sage">${escapeHtml(c)}</span>`).join('')}
-              ${recipe.tags.map((t) => `<span class="badge badge-neutral">${escapeHtml(t)}</span>`).join('')}
+              ${isCustom ? '<span class="sticker sticker-butter">My recipe</span>' : ''}
+              ${isEdited ? '<span class="badge badge-neutral">Edited</span>' : ''}
+              ${(recipe.categories || []).map((c) => `<span class="badge badge-sage">${escapeHtml(c)}</span>`).join('')}
+              ${(recipe.tags || []).map((t) => `<span class="badge badge-neutral">${escapeHtml(t)}</span>`).join('')}
             </div>
 
             <h1>${escapeHtml(recipe.emoji)} ${escapeHtml(recipe.name)}</h1>
-            <p class="page-lead">${escapeHtml(recipe.description)}</p>
+            <p class="page-lead">${escapeHtml(recipe.description || '')}</p>
 
             <div class="recipe-meta-row" style="margin-block:0.85rem;">
               <span>⏱️ Prep: <strong>${recipe.prepMin} min</strong></span>
@@ -59,13 +85,16 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
               <span>🍽️ Base yield: <strong>${recipe.servings} serving${recipe.servings > 1 ? 's' : ''}</strong></span>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-block:1rem;">
-              <button type="button" class="btn ${isFav ? 'btn-peach' : 'btn-secondary'}" id="detail-fav-btn" aria-pressed="${isFav}">
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-block:1rem;">
+              <button type="button" class="btn ${isFav ? 'btn-peach' : 'btn-secondary'} btn-sm" id="detail-fav-btn" aria-pressed="${isFav}">
                 ${isFav ? '♥ Saved in Favorites' : '♡ Save to Favorites'}
               </button>
-              <button type="button" class="btn ${isTried ? 'btn-primary' : 'btn-secondary'}" id="detail-tried-btn" aria-pressed="${isTried}">
+              <button type="button" class="btn ${isTried ? 'btn-primary' : 'btn-secondary'} btn-sm" id="detail-tried-btn" aria-pressed="${isTried}">
                 ${isTried ? '✓ Marked as Tried' : 'Mark as Tried'}
               </button>
+              <a href="#/recipe-edit/${encodeURIComponent(recipe.id)}" class="btn btn-secondary btn-sm" id="detail-edit-btn">Edit recipe</a>
+              <a href="#/recipe-duplicate/${encodeURIComponent(recipe.id)}" class="btn btn-ghost btn-sm" id="detail-dup-btn">Duplicate this recipe</a>
+              ${isCustom ? '<button type="button" class="btn btn-danger-soft btn-sm" id="detail-delete-btn">Delete recipe</button>' : ''}
             </div>
 
             <div class="card" style="padding:1rem;">
@@ -82,7 +111,7 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
               </div>
               <p class="muted" style="font-size:0.8rem; margin-block-start:0.6rem;">
                 Computed directly from ingredient quantities ÷ ${recipe.servings} serving(s).
-                ${nutrition.isPartial ? 'Note: Some ingredient fields lack full composition data, so this total is partial.' : ''}
+                ${nutrition.isPartial ? 'Note: Some ingredients lack full composition data or unit conversion, so this total is partial.' : ''}
               </p>
             </div>
           </div>
@@ -100,18 +129,28 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
             </div>
 
             <ul class="ingredient-list">
-              ${recipe.ingredients.map((ing) => {
+              ${(recipe.ingredients || []).map((ing) => {
                 const food = ing.foodId ? foodsMap.get(ing.foodId) : null;
-                const scaledGrams = formatNum(ing.grams * scaleFactor, 0);
+                let qtyDisplay = escapeHtml(ing.measure || '');
+                if (ing.trace) {
+                  qtyDisplay = escapeHtml(ing.measure || 'to taste');
+                } else if (ing.quantity !== undefined && ing.unit) {
+                  const scaledQty = formatNum(Number(ing.quantity) * scaleFactor, 1);
+                  const scaledG = ing.grams !== null && ing.grams !== undefined
+                    ? ` (≈ ${formatNum(Number(ing.grams) * scaleFactor, 0)} g)`
+                    : '';
+                  qtyDisplay = `${scaledQty} ${escapeHtml(ing.unit)}${ing.unit === 'g' ? '' : scaledG}`;
+                } else if (ing.grams !== null && ing.grams !== undefined) {
+                  const scaledGrams = formatNum(ing.grams * scaleFactor, 0);
+                  qtyDisplay = `${scaledGrams} g${scaleFactor === 1 && ing.measure ? ` (${escapeHtml(ing.measure)})` : ''}`;
+                }
                 return `
                   <li class="ingredient-item">
                     <div>
                       <span>${escapeHtml(ing.name)}</span>
                       ${food ? renderBasisBadge(food.basis) : ''}
                     </div>
-                    <span style="font-weight:600; white-space:nowrap;">
-                      ${ing.trace ? escapeHtml(ing.measure) : `${scaledGrams} g${scaleFactor === 1 ? ` (${escapeHtml(ing.measure)})` : ''}`}
-                    </span>
+                    <span style="font-weight:600; white-space:nowrap;">${qtyDisplay}</span>
                   </li>
                 `;
               }).join('')}
@@ -121,7 +160,7 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
           <section class="card" aria-labelledby="steps-heading">
             <h2 id="steps-heading">Method</h2>
             <ol class="step-list">
-              ${recipe.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+              ${(recipe.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
             </ol>
 
             ${recipe.tips?.length ? `
@@ -134,9 +173,11 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
               <ul>${recipe.substitutions.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
             ` : ''}
 
-            <div class="callout" style="margin-block-start:1rem;">
-              <strong>Storage:</strong> ${escapeHtml(recipe.storage)}
-            </div>
+            ${recipe.storage ? `
+              <div class="callout" style="margin-block-start:1rem;">
+                <strong>Storage:</strong> ${escapeHtml(recipe.storage)}
+              </div>
+            ` : ''}
           </section>
         </div>
 
@@ -155,13 +196,64 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
     `;
 
     const mediaSlot = container.querySelector('#detail-media-slot');
-    const img = document.createElement('img');
-    img.src = recipe.image;
-    img.alt = `${recipe.name} — ${recipe.description}`;
-    img.width = 480;
-    img.height = 360;
-    wireRecipeImage(img, recipe.emoji, recipe.name);
-    mediaSlot.appendChild(img);
+    if (recipe.image) {
+      const img = document.createElement('img');
+      img.src = recipe.image;
+      img.alt = `${recipe.name}${recipe.description ? ` — ${recipe.description}` : ''}`;
+      img.width = 480;
+      img.height = 360;
+      wireRecipeImage(img, recipe.emoji, recipe.name);
+      mediaSlot.appendChild(img);
+    } else {
+      mediaSlot.appendChild(createImageFallbackNode(recipe.emoji, recipe.name));
+    }
+
+    container.querySelector('#detail-change-photo-btn').addEventListener('click', () => {
+      openPhotoModal({
+        recipe,
+        onSave: (finalVal) => {
+          const res = updateRecipeImage(recipe.id, finalVal);
+          if (res.ok) {
+            showToast('Recipe photo updated.');
+            draw();
+          }
+        }
+      });
+    });
+
+    const restoreBtn = container.querySelector('#detail-restore-btn');
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Restore original recipe?',
+          message: 'This will remove all custom edits and photo overrides for this built-in recipe.',
+          confirmLabel: 'Restore original',
+          onConfirm: () => {
+            restoreBuiltInRecipe(recipe.id);
+            currentServings = null;
+            showToast('Restored recipe to original.');
+            draw();
+          }
+        });
+      });
+    }
+
+    const deleteBtn = container.querySelector('#detail-delete-btn');
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Delete custom recipe?',
+          message: `Delete "${recipe.name}" permanently? Favorites, tried status, and notes for it will also be removed.`,
+          confirmLabel: 'Delete recipe',
+          danger: true,
+          onConfirm: () => {
+            deleteCustomRecipe(recipe.id);
+            showToast(`Deleted "${recipe.name}".`);
+            window.location.hash = '#/recipes';
+          }
+        });
+      });
+    }
 
     container.querySelector('#detail-fav-btn').addEventListener('click', () => {
       const added = toggleIdInList('favoriteRecipes', recipe.id);
@@ -183,7 +275,7 @@ export function renderRecipeDetailPage(container, { recipeId, foodsMap }) {
     });
 
     container.querySelector('#scale-up').addEventListener('click', () => {
-      if (currentServings < 12) {
+      if (currentServings < 20) {
         currentServings += 1;
         draw();
       }

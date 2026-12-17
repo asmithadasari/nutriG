@@ -1,6 +1,8 @@
 /**
- * Shared formatting, validation, nutrition calculation, and date utilities.
+ * Shared formatting, validation, nutrition calculation, unit conversion, and date utilities.
  */
+
+export const INGREDIENT_UNITS = ['g', 'ml', 'tsp', 'tbsp', 'piece'];
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -41,6 +43,14 @@ export function formatNum(value, decimals = 1) {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(decimals);
 }
 
+export function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return '0 KB';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `~${Math.round(kb)} KB`;
+  return `~${(kb / 1024).toFixed(2)} MB`;
+}
+
 export function parsePositiveNumber(rawValue) {
   const str = String(rawValue ?? '').trim();
   if (!str) {
@@ -59,6 +69,41 @@ export function parsePositiveNumber(rawValue) {
   return { ok: true, value: num };
 }
 
+/**
+ * Converts a recipe ingredient quantity + unit into grams using food data when possible.
+ * Returns { ok, grams, note } where ok=false means the row cannot be converted and makes nutrition partial.
+ */
+export function convertIngredientToGrams(unit, quantity, food) {
+  const qty = Number(quantity);
+  if (!Number.isFinite(qty) || qty <= 0) {
+    return { ok: false, grams: null, note: 'Enter a quantity > 0' };
+  }
+  if (!food) {
+    return { ok: false, grams: null, note: 'Custom ingredient (no nutrition data)' };
+  }
+
+  switch (unit) {
+    case 'g':
+      return { ok: true, grams: qty, note: `${formatNum(qty, 0)} g` };
+    case 'ml':
+      return { ok: true, grams: qty, note: `≈ ${formatNum(qty, 0)} g` };
+    case 'tsp':
+      return { ok: true, grams: qty * 5, note: `≈ ${formatNum(qty * 5, 0)} g` };
+    case 'tbsp':
+      return { ok: true, grams: qty * 15, note: `≈ ${formatNum(qty * 15, 0)} g` };
+    case 'piece': {
+      const ref = food.servings?.[0];
+      if (ref && Number(ref.grams) > 0) {
+        const g = qty * Number(ref.grams);
+        return { ok: true, grams: g, note: `≈ ${formatNum(g, 0)} g (${ref.label})` };
+      }
+      return { ok: false, grams: null, note: 'Cannot convert "piece" — marked partial' };
+    }
+    default:
+      return { ok: true, grams: qty, note: `${formatNum(qty, 0)} g` };
+  }
+}
+
 export function computeFoodNutrition(food, grams) {
   const ratio = grams / 100;
   const p = food.per100g;
@@ -75,7 +120,7 @@ export function computeFoodNutrition(food, grams) {
 
 /**
  * Computes total and per-serving nutrition directly from recipe ingredients x food database.
- * Marks `isPartial` true if any ingredient lacks a foodId (unless marked trace) or has null fields.
+ * Marks `isPartial` true if any non-trace ingredient lacks a foodId, cannot convert units, or has null fields.
  */
 export function computeRecipeNutrition(recipe, foodsMap) {
   const keys = ['protein', 'calories', 'carbs', 'fat', 'fibre'];
@@ -88,7 +133,7 @@ export function computeRecipeNutrition(recipe, foodsMap) {
     if (!ing.foodId) {
       if (!ing.trace) {
         keys.forEach((k) => partialKeys.add(k));
-        missingIngredients.push(ing.name);
+        missingIngredients.push(ing.name || 'Custom ingredient');
       }
       continue;
     }
@@ -96,7 +141,13 @@ export function computeRecipeNutrition(recipe, foodsMap) {
     const food = foodsMap.get(ing.foodId);
     if (!food) {
       keys.forEach((k) => partialKeys.add(k));
-      missingIngredients.push(ing.name);
+      missingIngredients.push(ing.name || ing.foodId);
+      continue;
+    }
+
+    if (ing.unconvertible || ing.grams === null || ing.grams === undefined) {
+      keys.forEach((k) => partialKeys.add(k));
+      missingIngredients.push(ing.name || food.name);
       continue;
     }
 

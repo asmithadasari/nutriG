@@ -81,14 +81,18 @@ export function createRecipeCard(recipe, foodsMap, options = {}) {
   const media = document.createElement('div');
   media.className = 'recipe-media';
 
-  const img = document.createElement('img');
-  img.src = recipe.image;
-  img.alt = `${recipe.name} — ${recipe.description}`;
-  img.loading = 'lazy';
-  img.width = 480;
-  img.height = 360;
-  wireRecipeImage(img, recipe.emoji, recipe.name);
-  media.appendChild(img);
+  if (recipe.image) {
+    const img = document.createElement('img');
+    img.src = recipe.image;
+    img.alt = `${recipe.name}${recipe.description ? ` — ${recipe.description}` : ''}`;
+    img.loading = 'lazy';
+    img.width = 480;
+    img.height = 360;
+    wireRecipeImage(img, recipe.emoji, recipe.name);
+    media.appendChild(img);
+  } else {
+    media.appendChild(createImageFallbackNode(recipe.emoji, recipe.name));
+  }
 
   const favBtn = document.createElement('button');
   favBtn.type = 'button';
@@ -116,11 +120,13 @@ export function createRecipeCard(recipe, foodsMap, options = {}) {
       <span class="badge badge-protein">~${formatNum(nutrition.perServing.protein, 1)}g protein</span>
       <span>${totalMins} min</span>
       <span>${recipe.servings} srv</span>
+      ${recipe.isCustom ? '<span class="sticker sticker-butter">My recipe</span>' : ''}
+      ${!recipe.isCustom && recipe.isEdited ? '<span class="badge badge-neutral">Edited</span>' : ''}
     </div>
     <h3 class="recipe-card-title">
       <a href="#/recipe/${encodeURIComponent(recipe.id)}">${escapeHtml(recipe.emoji)} ${formatMixedTitle(recipe.name)}</a>
     </h3>
-    <p class="muted" style="font-size: 0.9rem;">${escapeHtml(recipe.description)}</p>
+    <p class="muted" style="font-size: 0.9rem;">${escapeHtml(recipe.description || '')}</p>
     <div class="recipe-macros-pill">
       <span class="badge badge-neutral">~${formatNum(nutrition.perServing.calories, 0)} kcal/serving</span>
       ${nutrition.isPartial ? '<span class="badge badge-approx">Partial total</span>' : ''}

@@ -3,7 +3,7 @@
  */
 
 import { FOODS } from '../../data/foods.js';
-import { RECIPES } from '../../data/recipes.js';
+import { getAllRecipes } from '../store.js';
 import { escapeHtml, getDayOfYear, getGreeting } from '../utils.js';
 import { createRecipeCard, renderApproxBadge, renderBasisBadge } from '../components/card.js';
 import { renderCalculatorWidget } from '../components/calculator.js';
@@ -22,7 +22,8 @@ export function renderHomePage(container, { foodsMap }) {
   const greeting = getGreeting(now);
   const gentleLine = GENTLE_LINES[dayIndex % GENTLE_LINES.length];
 
-  const recipeOfDay = RECIPES[dayIndex % RECIPES.length];
+  const allRecipes = getAllRecipes();
+  const recipeOfDay = allRecipes[dayIndex % allRecipes.length];
   const foodOfDay = FOODS[dayIndex % FOODS.length];
 
   const marqueeText = 'EAT SIMPLE • PROTEIN FIRST • EASY RECIPES • BALANCED PLATES •';
@@ -40,7 +41,7 @@ export function renderHomePage(container, { foodsMap }) {
         </div>
         <p class="page-lead">${escapeHtml(gentleLine)}</p>
         <div class="hero-actions">
-          <a href="#/recipes" class="btn btn-primary">Explore ${RECIPES.length} Recipes</a>
+          <a href="#/recipes" class="btn btn-primary">Explore ${allRecipes.length} Recipes</a>
         </div>
       </div>
 
@@ -92,7 +93,7 @@ export function renderHomePage(container, { foodsMap }) {
         <article class="carousel-card carousel-card--peach">
           <span class="carousel-emoji" aria-hidden="true">🍳</span>
           <h3 class="carousel-title">Student <span class="serif-accent">Recipes</span></h3>
-          <p class="carousel-desc">${RECIPES.length} everyday dishes with live per-serving protein math.</p>
+          <p class="carousel-desc">${allRecipes.length} everyday dishes with live per-serving protein math.</p>
           <a href="#/recipes" class="btn btn-secondary btn-sm">See Recipes</a>
         </article>
 

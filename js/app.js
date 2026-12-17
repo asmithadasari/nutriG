@@ -10,6 +10,7 @@ import { renderHomePage } from './pages/home.js';
 import { renderFoodsPage } from './pages/foods.js';
 import { renderRecipesPage } from './pages/recipes.js';
 import { renderRecipeDetailPage } from './pages/recipeDetail.js';
+import { renderRecipeEditorPage } from './pages/recipeEditor.js';
 import { renderMealBuilderPage } from './pages/mealBuilder.js';
 import { renderFavoritesPage } from './pages/favorites.js';
 
@@ -20,6 +21,9 @@ const PAGE_TITLES = {
   foods: 'Foods Database — nutriG',
   recipes: 'Recipes — nutriG',
   recipe: 'Recipe Details — nutriG',
+  'recipe-new': 'Add Recipe — nutriG',
+  'recipe-edit': 'Edit Recipe — nutriG',
+  'recipe-duplicate': 'Duplicate Recipe — nutriG',
   'meal-builder': 'Meal Builder — nutriG',
   favorites: 'Saved & Personalization — nutriG'
 };
@@ -39,7 +43,10 @@ function renderRoute() {
   const main = document.getElementById('main-content');
   if (!root) return;
 
-  renderNavigation(route);
+  const navHighlightRoute = ['recipe', 'recipe-new', 'recipe-edit', 'recipe-duplicate'].includes(route)
+    ? 'recipes'
+    : route;
+  renderNavigation(navHighlightRoute);
   root.innerHTML = '';
 
   const ctx = { foodsMap, recipeId: param };
@@ -56,6 +63,15 @@ function renderRoute() {
       break;
     case 'recipe':
       renderRecipeDetailPage(root, ctx);
+      break;
+    case 'recipe-new':
+      renderRecipeEditorPage(root, { ...ctx, mode: 'new', recipeId: null });
+      break;
+    case 'recipe-edit':
+      renderRecipeEditorPage(root, { ...ctx, mode: 'edit' });
+      break;
+    case 'recipe-duplicate':
+      renderRecipeEditorPage(root, { ...ctx, mode: 'duplicate' });
       break;
     case 'meal-builder':
       renderMealBuilderPage(root, ctx);
