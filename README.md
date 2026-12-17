@@ -158,14 +158,4 @@ Because nutriG is 100% static (HTML + CSS + JS), you can host it for free in min
 4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
 5. After 1–2 minutes, GitHub displays your live URL (`https://<username>.github.io/<repo>/`).
 
-### Option B: Netlify (Drag & Drop or Git)
-1. Sign in at [app.netlify.com](https://app.netlify.com).
-2. Either **drag and drop** the project folder onto the Netlify dashboard ("Deploy manually"), or click **Add new site → Import an existing project** and connect your GitHub repo.
-3. Leave **Build command** empty and set **Publish directory** to `.` (root).
-4. Click **Deploy site**.
 
-### Option C: Vercel
-1. Sign in at [vercel.com](https://vercel.com) and click **Add New → Project**.
-2. Import your GitHub repository.
-3. Under **Framework Preset**, choose **Other**, leave **Build Command** blank, and set **Output Directory** to `.`.
-4. Click **Deploy** (or run `npx vercel` from the project folder).
